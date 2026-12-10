@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jobprofil hinterlegen – Koppmann Karriere</title>
-    <meta name="description" content="Hinterlegen Sie Ihr Jobprofil bei Koppmann Karriere – per Formular oder als PDF-Dokument.">
+    <meta name="description" content="Übermitteln Sie Ihre Stellenangaben oder eine Stellenbeschreibung als PDF per E-Mail an Koppmann Karriere.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -84,8 +84,6 @@
         /* ── FORMULAR PANEL ── */
         .form-panel-section { padding: 0 2.5rem 5rem; background: var(--white); }
         .form-panel-inner { max-width: 860px; margin: 0 auto; }
-        .formbricks-wrap { background: var(--light-gray); border-radius: 20px; overflow: hidden; border: 1.5px solid var(--border); min-height: 600px; }
-        .formbricks-wrap iframe { width: 100%; min-height: 700px; border: none; display: block; }
 
         /* ── PDF PANEL ── */
         .pdf-panel-section { padding: 0 2.5rem 5rem; background: var(--white); }
@@ -96,7 +94,8 @@
         .pdf-info-box p { font-size: 0.9rem; color: var(--medium-gray); line-height: 1.75; }
         .pdf-info-box p strong { color: var(--black); }
 
-        .pdf-form { display: flex; flex-direction: column; gap: 1.2rem; }
+        .job-form[hidden] { display: none; }
+        .job-form { display: flex; flex-direction: column; gap: 1.2rem; }
         .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
         .form-group label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--medium-gray); }
         .form-group input, .form-group textarea { font-family: 'Montserrat', sans-serif; font-size: 0.95rem; color: var(--black); background: var(--light-gray); border: 1.5px solid var(--border); border-radius: 10px; padding: 0.85rem 1.1rem; width: 100%; transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
@@ -105,25 +104,11 @@
         .form-note { font-size: 0.8rem; color: var(--medium-gray); line-height: 1.6; margin-top: 0.2rem; }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
 
-        /* File Upload */
-        .file-upload-area { border: 2px dashed var(--border); border-radius: 14px; padding: 2.5rem; text-align: center; background: var(--light-gray); cursor: pointer; transition: all 0.25s; position: relative; }
-        .file-upload-area:hover, .file-upload-area.drag-over { border-color: var(--primary-blue); background: #eff6ff; }
-        .file-upload-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-        .file-upload-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
-        .file-upload-area h4 { font-size: 0.95rem; font-weight: 700; color: var(--dark-blue); margin-bottom: 0.4rem; }
-        .file-upload-area p { font-size: 0.82rem; color: var(--medium-gray); line-height: 1.6; }
-        .file-upload-area .file-limit { font-size: 0.75rem; color: var(--medium-gray); margin-top: 0.6rem; background: rgba(0,0,0,0.05); display: inline-block; padding: 0.2rem 0.7rem; border-radius: 50px; }
-        .file-selected { display: none; margin-top: 1rem; padding: 0.8rem 1.2rem; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; font-size: 0.88rem; color: #166534; font-weight: 600; }
-        .file-selected.visible { display: flex; align-items: center; gap: 0.6rem; }
-        .file-error { display: none; margin-top: 1rem; padding: 0.8rem 1.2rem; background: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 10px; font-size: 0.88rem; color: #991b1b; font-weight: 600; }
-        .file-error.visible { display: flex; align-items: center; gap: 0.6rem; }
-
         .btn-submit { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 1rem 2.4rem; background: var(--primary-blue); color: var(--white); font-family: 'Montserrat', sans-serif; font-size: 0.95rem; font-weight: 700; border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s; width: 100%; margin-top: 0.5rem; }
         .btn-submit:hover { background: var(--dark-blue); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,39,119,0.2); }
-        .btn-submit:disabled { opacity: 0.5; pointer-events: none; }
-        .form-success { display: none; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 14px; padding: 2rem; text-align: center; margin-top: 1rem; }
-        .form-success.visible { display: block; }
-        .form-success p { font-size: 0.95rem; color: #166534; font-weight: 600; line-height: 1.75; }
+        .draft-preview { background: var(--light-gray); border: 1.5px solid var(--border); border-radius: 14px; padding: 1.2rem; }
+        .draft-preview .form-group { margin: 0.8rem 0; }
+        .draft-preview a { color: var(--primary-blue); }
 
         /* ── HINWEIS UNTEN ── */
         .hinweis-section { padding: 4rem 2.5rem; background: var(--light-gray); }
@@ -211,21 +196,21 @@
 <section class="chooser-section">
     <div class="chooser-inner">
         <h2>Wie möchten Sie Ihr Profil hinterlegen?</h2>
-        <p class="sub">Wählen Sie die Variante die für Sie passt – beide Wege führen direkt zu mir.</p>
+        <p class="sub">Erfassen Sie Ihre Stellenangaben oder senden Sie mir eine vorhandene Stellenbeschreibung als PDF.</p>
         <div class="chooser-cards" role="group" aria-label="Eingabemethode wählen">
-            <button class="chooser-card active" id="card-formular" onclick="switchPanel('formular')" aria-pressed="true">
+            <button class="chooser-card active" id="card-formular" aria-controls="panel-formular" onclick="switchPanel('formular')" aria-pressed="true">
                 <div class="chooser-icon" aria-hidden="true">📋</div>
                 <div class="chooser-card-text">
                     <h3>Formular ausfüllen</h3>
-                    <p>Strukturiertes Formular – direkt hier auf der Seite, keine externe App nötig.</p>
+                    <p>Erfassen Sie die wichtigsten Angaben und übernehmen Sie sie in eine E-Mail.</p>
                 </div>
                 <div class="chooser-indicator" aria-hidden="true"></div>
             </button>
-            <button class="chooser-card" id="card-pdf" onclick="switchPanel('pdf')" aria-pressed="false">
+            <button class="chooser-card" id="card-pdf" aria-controls="panel-pdf" onclick="switchPanel('pdf')" aria-pressed="false">
                 <div class="chooser-icon" aria-hidden="true">📄</div>
                 <div class="chooser-card-text">
-                    <h3>Dokument hochladen</h3>
-                    <p>Sie haben bereits eine Stellenbeschreibung als PDF? Laden Sie sie direkt hoch.</p>
+                    <h3>PDF per E-Mail senden</h3>
+                    <p>Hängen Sie Ihre vorhandene Stellenbeschreibung im E-Mail-Programm an.</p>
                 </div>
                 <div class="chooser-indicator" aria-hidden="true"></div>
             </button>
@@ -233,86 +218,110 @@
     </div>
 </section>
 
-<!-- PANEL A: FORMBRICKS FORMULAR -->
+<!-- PANEL A: JOBPROFIL-FORMULAR -->
 <div class="panel active" id="panel-formular">
-    <section class="form-panel-section">
+    <section class="form-panel-section" aria-label="Stellenangaben erfassen">
         <div class="form-panel-inner">
-            <div class="formbricks-wrap">
-                <iframe
-                    src="https://forms.koppmannkarriere.de/s/cmn1vge2h000gmr01r0uswqby"
-                    title="Jobprofil hinterlegen – Formular"
-                    loading="lazy"
-                    allow="clipboard-write"
-                    style="width:100%; min-height:700px; border:none; display:block;"
-                ></iframe>
-            </div>
+            <form class="job-form" id="job-form" aria-describedby="job-anleitung" hidden>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="job-unternehmen">Unternehmen</label>
+                        <input type="text" id="job-unternehmen" name="unternehmen" required autocomplete="organization" maxlength="120" pattern=".*\S.*">
+                    </div>
+                    <div class="form-group">
+                        <label for="job-ansprechpartner">Ansprechperson</label>
+                        <input type="text" id="job-ansprechpartner" name="ansprechpartner" required autocomplete="name" maxlength="120" pattern=".*\S.*">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="job-email">Geschäftliche E-Mail-Adresse</label>
+                        <input type="email" id="job-email" name="email" required autocomplete="email" maxlength="254">
+                    </div>
+                    <div class="form-group">
+                        <label for="job-stelle">Stellenbezeichnung</label>
+                        <input type="text" id="job-stelle" name="stelle" required maxlength="140" pattern=".*\S.*">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="job-arbeitsort">Arbeitsort</label>
+                        <input type="text" id="job-arbeitsort" name="arbeitsort" placeholder="z. B. Köln oder remote" required maxlength="120" pattern=".*\S.*">
+                    </div>
+                    <div class="form-group">
+                        <label for="job-link">Link zur Stellenanzeige (optional)</label>
+                        <input type="url" id="job-link" name="anzeigenlink" placeholder="https://" maxlength="500">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="job-anforderungen">Aufgaben und Anforderungen</label>
+                    <textarea id="job-anforderungen" name="anforderungen" placeholder="Welche Aufgaben und Qualifikationen sind für die Stelle besonders wichtig?" required maxlength="2500"></textarea>
+                </div>
+                <button type="submit" class="btn-submit">E-Mail vorbereiten →</button>
+                <p class="form-note" id="job-anleitung">Prüfen und versenden Sie die vorbereitete Nachricht in Ihrem E-Mail-Programm.</p>
+
+                <div class="draft-preview" hidden>
+                    <p class="form-note" data-draft-status role="status"></p>
+                    <div class="form-group">
+                        <label for="job-entwurf">E-Mail-Entwurf zum Kopieren</label>
+                        <textarea id="job-entwurf" data-draft-text readonly rows="7"></textarea>
+                    </div>
+                    <p class="form-note">Empfänger: <a href="mailto:jan@koppmannkarriere.de">jan@koppmannkarriere.de</a></p>
+                </div>
+            </form>
+            <noscript>
+                <p>Schicken Sie Ihre Stellenangaben, einen Link zur Anzeige oder eine PDF direkt an <a href="mailto:jan@koppmannkarriere.de">jan@koppmannkarriere.de</a>.</p>
+            </noscript>
         </div>
     </section>
 </div>
 
-<!-- PANEL B: PDF UPLOAD -->
+<!-- PANEL B: STELLENBESCHREIBUNG PER E-MAIL -->
 <div class="panel" id="panel-pdf">
-    <section class="pdf-panel-section">
+    <section class="pdf-panel-section" aria-label="PDF per E-Mail senden">
         <div class="pdf-panel-inner">
-
             <div class="pdf-info-box">
-                <div class="pdf-info-icon" aria-hidden="true">ℹ️</div>
-                <p>Laden Sie Ihre bestehende Stellenbeschreibung oder ein Anforderungsprofil als PDF hoch. <strong>Maximale Dateigröße: 5 MB.</strong> Das Dokument wird direkt an mich übermittelt und vertraulich behandelt.</p>
+                <div class="pdf-info-icon" aria-hidden="true">📎</div>
+                <p>Sie haben bereits eine Stellenbeschreibung? Öffnen Sie einen E-Mail-Entwurf und fügen Sie die PDF in Ihrem E-Mail-Programm als Anhang hinzu.</p>
             </div>
 
-            <form class="pdf-form" id="pdf-form" novalidate>
+            <form class="job-form" id="pdf-form" aria-describedby="pdf-anleitung" hidden>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="pdf-unternehmen">Unternehmen</label>
-                        <input type="text" id="pdf-unternehmen" name="unternehmen" placeholder="Unternehmensname" required autocomplete="organization">
+                        <input type="text" id="pdf-unternehmen" name="unternehmen" required autocomplete="organization" maxlength="120" pattern=".*\S.*">
                     </div>
                     <div class="form-group">
-                        <label for="pdf-ansprechpartner">Ansprechpartner:in</label>
-                        <input type="text" id="pdf-ansprechpartner" name="ansprechpartner" placeholder="Ihr Name" required autocomplete="name">
+                        <label for="pdf-ansprechpartner">Ansprechperson</label>
+                        <input type="text" id="pdf-ansprechpartner" name="ansprechpartner" required autocomplete="name" maxlength="120" pattern=".*\S.*">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="pdf-email">E-Mail</label>
-                        <input type="email" id="pdf-email" name="email" placeholder="ihre@email.de" required autocomplete="email">
+                        <label for="pdf-email">Geschäftliche E-Mail-Adresse</label>
+                        <input type="email" id="pdf-email" name="email" required autocomplete="email" maxlength="254">
                     </div>
                     <div class="form-group">
                         <label for="pdf-stelle">Stellenbezeichnung</label>
-                        <input type="text" id="pdf-stelle" name="stelle" placeholder="z.B. Buchhalter:in (m/w/d)" required>
+                        <input type="text" id="pdf-stelle" name="stelle" required maxlength="140" pattern=".*\S.*">
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="pdf-hinweis">Kurze Anmerkung (optional)</label>
-                    <textarea id="pdf-hinweis" name="hinweis" placeholder="Gibt es etwas, das ich beim Lesen des Dokuments besonders beachten sollte?"></textarea>
+                    <textarea id="pdf-hinweis" name="hinweis" maxlength="1500"></textarea>
                 </div>
+                <button type="submit" class="btn-submit">E-Mail vorbereiten →</button>
+                <p class="form-note" id="pdf-anleitung">Hängen Sie die PDF in Ihrem E-Mail-Programm an und versenden Sie anschließend die Nachricht.</p>
 
-                <div class="form-group">
-                    <label>Stellenbeschreibung als PDF</label>
-                    <div class="file-upload-area" id="file-upload-area">
-                        <input type="file" id="pdf-file" name="datei" accept=".pdf" aria-label="PDF hochladen">
-                        <div class="file-upload-icon" aria-hidden="true">📎</div>
-                        <h4>PDF hier ablegen oder klicken zum Auswählen</h4>
-                        <p>Stellenbeschreibung, Anforderungsprofil oder Jobinserat</p>
-                        <span class="file-limit">Max. 5 MB · nur PDF</span>
+                <div class="draft-preview" hidden>
+                    <p class="form-note" data-draft-status role="status"></p>
+                    <div class="form-group">
+                        <label for="pdf-entwurf">E-Mail-Entwurf zum Kopieren</label>
+                        <textarea id="pdf-entwurf" data-draft-text readonly rows="7"></textarea>
                     </div>
-                    <div class="file-selected" id="file-selected" role="status">
-                        <span aria-hidden="true">✓</span> <span id="file-name"></span>
-                    </div>
-                    <div class="file-error" id="file-error" role="alert">
-                        <span aria-hidden="true">✕</span> <span id="file-error-msg"></span>
-                    </div>
+                    <p class="form-note">Empfänger: <a href="mailto:jan@koppmannkarriere.de">jan@koppmannkarriere.de</a></p>
                 </div>
-
-                <button type="submit" class="btn-submit" id="pdf-submit-btn">
-                    Profil per E-Mail senden →
-                </button>
-                <p class="form-note" style="text-align:center; margin-top:0.8rem;">Das Formular öffnet Ihr E-Mail-Programm mit dem PDF als Anhang und allen Angaben vorausgefüllt. Bitte senden Sie die E-Mail ab.</p>
             </form>
-
-            <div class="form-success" id="pdf-success" role="status" aria-live="polite">
-                <p>✓ Ihr E-Mail-Programm wird geöffnet – bitte senden Sie die vorbereitete Nachricht ab. Ich melde mich zeitnah bei Ihnen.</p>
-            </div>
-
         </div>
     </section>
 </div>
@@ -344,7 +353,7 @@
         <div class="footer-section">
             <h4>Kontakt</h4>
             <p><strong style="color:rgba(255,255,255,0.9)">E-Mail</strong><br><a href="mailto:jan@koppmannkarriere.de">jan@koppmannkarriere.de</a></p>
-            <p style="margin-top:0.8rem;"><strong style="color:rgba(255,255,255,0.9)">Telefon</strong><br><a href="tel:+4916034028920">0160 340 2892</a></p>
+            <p style="margin-top:0.8rem;"><strong style="color:rgba(255,255,255,0.9)">Telefon</strong><br><a href="tel:+491774413011">0177 4413011</a></p>
             <p style="margin-top:0.8rem;"><strong style="color:rgba(255,255,255,0.9)">Adresse</strong><br>Neuhurden 22,<br>51491 Overath</p>
         </div>
         <div class="footer-section">
@@ -385,78 +394,59 @@
         document.getElementById('panel-' + which).scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // ── FILE UPLOAD VALIDATION ──
-    const fileInput  = document.getElementById('pdf-file');
-    const fileArea   = document.getElementById('file-upload-area');
-    const fileSelected = document.getElementById('file-selected');
-    const fileName   = document.getElementById('file-name');
-    const fileError  = document.getElementById('file-error');
-    const fileErrorMsg = document.getElementById('file-error-msg');
-    const MAX_SIZE   = 5 * 1024 * 1024; // 5 MB
+    const recipient = 'jan@koppmannkarriere.de';
 
-    function validateFile(file) {
-        fileSelected.classList.remove('visible');
-        fileError.classList.remove('visible');
-        if (!file) return false;
-        if (file.type !== 'application/pdf') {
-            fileErrorMsg.textContent = 'Bitte nur PDF-Dateien hochladen.';
-            fileError.classList.add('visible');
-            return false;
+    function prepareEmail(event) {
+        event.preventDefault();
+
+        const form = event.currentTarget;
+        const fields = new FormData(form);
+        const value = name => (fields.get(name) || '').trim();
+        const isPdf = form.id === 'pdf-form';
+        const subjectPrefix = isPdf ? 'Jobprofil (PDF)' : 'Jobprofil';
+        const subject = subjectPrefix + ' – ' + value('unternehmen') + ' · ' + value('stelle');
+
+        const lines = [
+            'Unternehmen: ' + value('unternehmen'),
+            'Ansprechperson: ' + value('ansprechpartner'),
+            'E-Mail: ' + value('email'),
+            'Stellenbezeichnung: ' + value('stelle')
+        ];
+
+        if (isPdf) {
+            if (value('hinweis')) lines.push('', 'Anmerkung:', value('hinweis'));
+            lines.push('', 'Stellenbeschreibung: siehe PDF-Anhang.');
+        } else {
+            lines.push('Arbeitsort: ' + value('arbeitsort'));
+            if (value('anzeigenlink')) lines.push('Stellenanzeige: ' + value('anzeigenlink'));
+            lines.push('', 'Aufgaben und Anforderungen:', value('anforderungen'));
         }
-        if (file.size > MAX_SIZE) {
-            fileErrorMsg.textContent = 'Die Datei ist zu groß (max. 5 MB).';
-            fileError.classList.add('visible');
-            return false;
-        }
-        fileName.textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
-        fileSelected.classList.add('visible');
-        return true;
+
+        const body = lines.join('\r\n');
+        const mailSubject = 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject);
+        const mailDraft = mailSubject + '&body=' + encodeURIComponent(body);
+        const hasFullDraft = mailDraft.length <= 1800;
+
+        const preview = form.querySelector('.draft-preview');
+        const status = form.querySelector('[data-draft-status]');
+        form.querySelector('[data-draft-text]').value = 'Betreff: ' + subject + '\n\n' + body;
+        preview.hidden = false;
+        status.textContent = hasFullDraft
+            ? 'Falls sich kein E-Mail-Programm öffnet, kopieren Sie den Entwurf in Ihre E-Mail.'
+            : 'Kopieren Sie den Text unten in Ihre E-Mail. Ihr E-Mail-Programm erhält den Betreff.';
+        window.location.href = hasFullDraft ? mailDraft : mailSubject;
     }
 
-    fileInput.addEventListener('change', () => validateFile(fileInput.files[0]));
-
-    // Drag & Drop
-    fileArea.addEventListener('dragover', e => { e.preventDefault(); fileArea.classList.add('drag-over'); });
-    fileArea.addEventListener('dragleave', () => fileArea.classList.remove('drag-over'));
-    fileArea.addEventListener('drop', e => {
-        e.preventDefault();
-        fileArea.classList.remove('drag-over');
-        const file = e.dataTransfer.files[0];
-        if (file) {
-            const dt = new DataTransfer();
-            dt.items.add(file);
-            fileInput.files = dt.files;
-            validateFile(file);
-        }
+    const requirements = document.getElementById('job-anforderungen');
+    requirements.addEventListener('input', () => {
+        requirements.setCustomValidity(
+            requirements.value && !requirements.value.trim() ? 'Bitte geben Sie Aufgaben und Anforderungen ein.' : ''
+        );
     });
 
-    // ── PDF FORM SUBMIT (mailto) ──
-    document.getElementById('pdf-form').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const unternehmen    = document.getElementById('pdf-unternehmen').value.trim();
-        const ansprechpartner = document.getElementById('pdf-ansprechpartner').value.trim();
-        const email          = document.getElementById('pdf-email').value.trim();
-        const stelle         = document.getElementById('pdf-stelle').value.trim();
-        const hinweis        = document.getElementById('pdf-hinweis').value.trim();
-        const file           = fileInput.files[0];
-
-        if (!unternehmen || !ansprechpartner || !email || !stelle) return;
-        if (!validateFile(file)) return;
-
-        const subject = encodeURIComponent('Jobprofil (PDF) – ' + unternehmen + ' · ' + stelle);
-        const body = encodeURIComponent(
-            'Unternehmen: ' + unternehmen + '\n' +
-            'Ansprechpartner:in: ' + ansprechpartner + '\n' +
-            'E-Mail: ' + email + '\n' +
-            'Stelle: ' + stelle + '\n' +
-            (hinweis ? '\nAnmerkung:\n' + hinweis + '\n' : '') +
-            '\n---\nBitte das PDF als Anhang beifügen: ' + (file ? file.name : '') + '\n' +
-            '(Das Dokument liegt bereit – bitte vor dem Senden als Anhang hinzufügen.)'
-        );
-
-        window.location.href = 'mailto:jan@koppmannkarriere.de?subject=' + subject + '&body=' + body;
-        document.getElementById('pdf-form').style.display = 'none';
-        document.getElementById('pdf-success').classList.add('visible');
+    document.querySelectorAll('.job-form').forEach(form => {
+        form.addEventListener('submit', prepareEmail);
+        form.hidden = false;
     });
 
     // ── BURGER ──
