@@ -96,6 +96,9 @@
         .zeeg-embed-inner iframe { width: 100% !important; height: 100% !important; border: none; }
 
         /* ── TAB 3: KONTAKTFORMULAR ── */
+        .contact-form[hidden] { display: none; }
+        .contact-draft { margin-top: 1rem; }
+        .contact-draft[hidden] { display: none; }
         .formular-section { padding: 5rem 2.5rem; background: var(--white); }
         .formular-inner { max-width: 660px; margin: 0 auto; }
         .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
@@ -113,9 +116,6 @@
         .btn-submit { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 1rem 2.4rem; background: var(--primary-blue); color: var(--white); font-family: 'Montserrat', sans-serif; font-size: 0.95rem; font-weight: 700; border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s; width: 100%; margin-top: 0.5rem; }
         .btn-submit:hover { background: var(--dark-blue); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,39,119,0.2); }
         .btn-submit:focus { outline: 2px solid var(--primary-blue); outline-offset: 3px; }
-        .form-success { display: none; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 14px; padding: 2rem; text-align: center; margin-top: 1rem; }
-        .form-success.visible { display: block; }
-        .form-success p { font-size: 0.95rem; color: #166534; font-weight: 600; line-height: 1.75; }
 
         /* ── TAB 4: TIPPGEBER ── */
         .tippgeber-section { padding: 5rem 2.5rem; background: var(--light-gray); }
@@ -249,7 +249,7 @@
                     <div class="kontakt-icon" aria-hidden="true">📞</div>
                     <div class="kontakt-item-text">
                         <strong>Telefon</strong>
-                        <a href="tel:+4916034028920">0160 340 2892</a>
+                        <a href="tel:+491774413011">0177 4413011</a>
                     </div>
                 </div>
                 <div class="kontakt-item">
@@ -287,6 +287,7 @@
         <div class="termin-inner">
             <h2 class="section-title">Termin direkt buchen</h2>
             <p class="section-sub">Erstgespräch kostenlos &amp; unverbindlich – wähle direkt einen Termin.</p>
+            <p><a href="https://zeeg.me/koppmannkarriere" target="_blank" rel="noopener">Terminbuchung in einem neuen Tab öffnen</a></p>
             <div class="zeeg-wrap">
                 <div class="zeeg-embed-inner">
                     <div class="zeeg-inline-widget" id="zeeg-embed-koppmannkarriere"></div>
@@ -302,9 +303,9 @@
     <section class="formular-section">
         <div class="formular-inner">
             <h2 class="section-title">Kontaktformular</h2>
-            <p class="section-sub">Schreib mir direkt – ich melde mich persönlich und zeitnah bei dir.</p>
+            <p class="section-sub">Bereite hier eine E-Mail vor. Zum Abschicken öffnet sich dein E-Mail-Programm.</p>
 
-            <form class="contact-form" id="contact-form" novalidate>
+            <form class="contact-form" id="contact-form" hidden>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="cf-name">Name</label>
@@ -333,10 +334,13 @@
                     <textarea id="cf-nachricht" name="nachricht" placeholder="Was beschäftigt dich gerade? Wo stehst du? Kein Anschreiben nötig – schreib einfach." required></textarea>
                     <p class="form-note">Kein perfekter Text nötig. Ein paar Sätze reichen vollkommen.</p>
                 </div>
-                <button type="submit" class="btn-submit">Nachricht senden →</button>
+                <button type="submit" class="btn-submit">E-Mail vorbereiten →</button>
             </form>
-            <div class="form-success" id="form-success" role="status" aria-live="polite">
-                <p>✓ Deine Nachricht ist angekommen – ich melde mich persönlich bei dir.</p>
+            <div class="form-group contact-draft" id="contact-draft" hidden>
+                <p id="draft-status" class="form-note" role="status"></p>
+                <label for="draft-text">E-Mail-Entwurf zum Kopieren</label>
+                <textarea id="draft-text" rows="7" readonly></textarea>
+                <p class="form-note">Empfänger: <a href="mailto:jan@koppmannkarriere.de">jan@koppmannkarriere.de</a></p>
             </div>
         </div>
     </section>
@@ -405,7 +409,7 @@
         <div class="footer-section">
             <h4>Kontakt</h4>
             <p><strong style="color:rgba(255,255,255,0.9)">E-Mail</strong><br><a href="mailto:jan@koppmannkarriere.de">jan@koppmannkarriere.de</a></p>
-            <p style="margin-top:0.8rem;"><strong style="color:rgba(255,255,255,0.9)">Telefon</strong><br><a href="tel:+4916034028920">0160 340 2892</a></p>
+            <p style="margin-top:0.8rem;"><strong style="color:rgba(255,255,255,0.9)">Telefon</strong><br><a href="tel:+491774413011">0177 4413011</a></p>
             <p style="margin-top:0.8rem;"><strong style="color:rgba(255,255,255,0.9)">Adresse</strong><br>Neuhurden 22,<br>51491 Overath</p>
         </div>
         <div class="footer-section">
@@ -420,7 +424,7 @@
         <div class="footer-section">
             <h4>Rechtliches</h4>
             <ul>
-                <li><a href="/impressum">Impressum</a></li>
+                <li><a href="/impressum/">Impressum</a></li>
                 <li><a href="transparenz/datenschutz.html">Datenschutz</a></li>
             </ul>
             <h4 style="margin-top:1.8rem;">Tippgeber:in werden</h4>
@@ -445,20 +449,39 @@
         });
     });
 
-    // ── KONTAKTFORMULAR (mailto fallback) ──
-    document.getElementById('contact-form')?.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const name      = document.getElementById('cf-name').value.trim();
-        const email     = document.getElementById('cf-email').value.trim();
-        const bereich   = document.getElementById('cf-bereich').value;
-        const nachricht = document.getElementById('cf-nachricht').value.trim();
-        if (!name || !email || !bereich || !nachricht) return;
-        const subject = encodeURIComponent('Kontaktanfrage – ' + bereich);
-        const body    = encodeURIComponent('Name: ' + name + '\nE-Mail: ' + email + '\nIch bin: ' + bereich + '\n\nNachricht:\n' + nachricht);
-        window.location.href = 'mailto:jan@koppmannkarriere.de?subject=' + subject + '&body=' + body;
-        document.getElementById('contact-form').style.display = 'none';
-        document.getElementById('form-success').classList.add('visible');
+    // ── KONTAKTFORMULAR ──
+    const contactForm = document.getElementById('contact-form');
+    const nameInput = document.getElementById('cf-name');
+    const messageInput = document.getElementById('cf-nachricht');
+    for (const field of [nameInput, messageInput]) {
+        field.addEventListener('input', () => {
+            field.setCustomValidity(field.value && !field.value.trim() ? 'Bitte fülle dieses Feld aus.' : '');
+        });
+    }
+
+    contactForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const data = new FormData(contactForm);
+        const subject = 'Kontaktanfrage – ' + data.get('bereich');
+        const body = [
+            'Name: ' + nameInput.value.trim(),
+            'E-Mail: ' + data.get('email').trim(),
+            'Ich bin: ' + data.get('bereich'),
+            '',
+            'Nachricht:',
+            messageInput.value.trim()
+        ].join('\r\n');
+        const address = 'mailto:jan@koppmannkarriere.de?subject=' + encodeURIComponent(subject);
+        const fullDraft = address + '&body=' + encodeURIComponent(body);
+        const sendWithBody = fullDraft.length <= 1800;
+        document.getElementById('draft-text').value = 'Betreff: ' + subject + '\n\n' + body;
+        document.getElementById('contact-draft').hidden = false;
+        document.getElementById('draft-status').textContent = sendWithBody
+            ? 'Sende die Nachricht in deinem E-Mail-Programm. Falls es sich nicht öffnet, kopiere den Entwurf unten in deine E-Mail.'
+            : 'Dein E-Mail-Programm erhält den Betreff. Kopiere den vollständigen Nachrichtentext aus dem Entwurf unten und sende die E-Mail ab.';
+        window.location.href = sendWithBody ? fullDraft : address;
     });
+    contactForm.hidden = false;
 
     // ── BURGER ──
     const burger = document.getElementById('burger');
