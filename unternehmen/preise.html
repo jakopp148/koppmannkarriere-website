@@ -44,6 +44,7 @@
         .hero-eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.65); margin-bottom: 1rem; }
         .hero-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; color: var(--white); letter-spacing: -0.02em; line-height: 1.08; margin-bottom: 0.8rem; }
         .hero-sub { font-size: 1.05rem; color: rgba(255,255,255,0.88); line-height: 1.8; max-width: 620px; }
+        .aktionshinweis { max-width: 660px; margin-top: 1.5rem; padding: 1rem 1.2rem; border-left: 3px solid #86efac; border-radius: 0 12px 12px 0; background: rgba(0,0,0,0.2); color: var(--white); font-size: 0.94rem; line-height: 1.7; }
         .hero-wave { position: absolute; bottom: -1px; left: 0; right: 0; }
         .hero-wave svg { display: block; width: 100%; }
         .main-tabs-bar { background: var(--white); border-bottom: 2px solid var(--border); position: sticky; top: 72px; z-index: 900; }
@@ -98,6 +99,9 @@
         .rate-val { font-size: 1rem; font-weight: 700; color: var(--primary-blue); }
         .gesamt-val { font-size: 1.1rem; font-weight: 900; color: var(--dark-blue); }
         .gesamt-val.highlight { font-size: 1.2rem; }
+        .honorar-uebersicht { min-width: max-content; }
+        .honorar-uebersicht .gesamt-val { display: block; white-space: nowrap; }
+        .honorar-uebersicht .aktionshonorar { display: block; margin-top: 0.35rem; font-weight: 700; color: var(--dark-blue); }
         .rate-detail { font-size: 0.78rem; color: var(--medium-gray); line-height: 1.6; margin-top: 0.2rem; }
         .hinweis-box { margin-top: 1.5rem; background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 12px; padding: 1.2rem 1.5rem; font-size: 0.88rem; color: #78350f; line-height: 1.75; }
         .hinweis-box strong { color: #92400e; }
@@ -188,7 +192,8 @@
         <a href="../unternehmen.html" class="hero-back">← Zurück zu „Für Unternehmen"</a>
         <p class="hero-eyebrow">Für Unternehmen · Transparente Vergütung</p>
         <h1 class="hero-title">Vergütung &amp; Preise</h1>
-        <p class="hero-sub">Fünf flexible Zahlungsmodelle für Ausbildungs- und Fachkraftvermittlung – kein Honorar ohne erfolgreiche Vermittlung.</p>
+        <p class="hero-sub">Flexible Zahlungsmodelle für Ausbildungs- und Fachkraftvermittlung – kein Honorar ohne erfolgreiche Vermittlung.</p>
+        <p class="aktionshinweis" id="aktionshinweis" hidden>Bis einschließlich <time datetime="2027-03-31">31. März 2027</time> erhalten Sie <strong>30 % Rabatt</strong> auf das reguläre Vermittlungshonorar für Ausbildungs- und Fachkraftvermittlung. Durch Automatisierung und effizientere Abläufe sinkt mein Aufwand. Diese Ersparnis gebe ich an Sie weiter.</p>
     </div>
     <div class="hero-wave" aria-hidden="true">
         <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
@@ -224,7 +229,7 @@
             </div>
             <div class="logik-box">
                 <div class="logik-box-title">Berechnungslogik</div>
-                <p><strong>Ratenbetrag</strong> = Jahresgehalt × Prozentsatz</p>
+                <p><strong>Reguläres Honorar</strong> = Jahresgehalt × Summe der vereinbarten Prozentsätze. Die Raten folgen der Verteilung des gewählten Modells.</p>
             </div>
         </div>
         <div>
@@ -379,7 +384,7 @@
         </ul></div>
         <div class="footer-section"><h4>Kontakt</h4>
             <p><strong style="color:rgba(255,255,255,0.9)">E-Mail</strong><br><a href="mailto:jan@koppmannkarriere.de">jan@koppmannkarriere.de</a></p>
-            <p style="margin-top:0.8rem;"><strong style="color:rgba(255,255,255,0.9)">Telefon</strong><br><a href="tel:+4916034028920">0160 340 2892</a></p>
+            <p style="margin-top:0.8rem;"><strong style="color:rgba(255,255,255,0.9)">Telefon</strong><br><a href="tel:+491774413011">0177 4413011</a></p>
             <p style="margin-top:0.8rem;"><strong style="color:rgba(255,255,255,0.9)">Adresse</strong><br>Neuhurden 22,<br>51491 Overath</p>
         </div>
         <div class="footer-section"><h4>Social Media</h4><div class="footer-social-icons">
@@ -423,6 +428,44 @@ document.addEventListener('click',()=>{document.querySelectorAll('.has-tooltip.o
 function fmt(v){return Math.round(v).toLocaleString('de-DE')+' €';}
 function fmtPct(v){return v.toFixed(1)+' %';}
 
+const geldformat = new Intl.NumberFormat('de-DE', {style: 'currency', currency: 'EUR'});
+const aktionsRabatt = 30;
+// 1. April 2027, 00:00 Uhr in Europe/Berlin (MESZ, UTC+02:00).
+const aktionsEnde = Date.parse('2027-04-01T00:00:00+02:00');
+function aktionAktiv() {
+    return Date.now() < aktionsEnde;
+}
+
+function fmtCent(cent) {
+    return geldformat.format(cent / 100);
+}
+
+function berechneHonorar(regulaerEuro, rabattAktiv) {
+    // Der reguläre Rechner weist das Gesamthonorar auf volle Euro gerundet aus.
+    const regulaer = Math.round(regulaerEuro) * 100;
+    const abzug = rabattAktiv ? Math.round(regulaer * aktionsRabatt / 100) : 0;
+    return {regulaer, abzug, gesamt: regulaer - abzug};
+}
+
+function honorarAnzeige(honorar, rabattAktiv, empfohlen) {
+    const summe = `<span class="gesamt-val${empfohlen ? ' highlight' : ''}">${fmtCent(honorar.gesamt)}</span>`;
+    if (!rabattAktiv) return summe;
+    return `<div class="honorar-uebersicht">
+        <div class="rate-detail">Regulär ${fmtCent(honorar.regulaer)}</div>
+        <div class="rate-detail">Abzug (${aktionsRabatt} %) −${fmtCent(honorar.abzug)}</div>
+        <div class="rate-detail aktionshonorar">Aktionshonorar</div>
+        ${summe}
+    </div>`;
+}
+
+function gleichmaessigeRaten(gesamt, anzahl) {
+    if (anzahl === 1) return fmtCent(gesamt);
+    const rate = Math.floor(gesamt / anzahl);
+    const restCent = gesamt - rate * anzahl;
+    if (!restCent) return `${anzahl} × ${fmtCent(rate)}`;
+    return `${restCent} × ${fmtCent(rate + 1)}<br>${anzahl - restCent} × ${fmtCent(rate)}`;
+}
+
 // FACHKRAFT
 const FK=[
     {name:'Start now',badge:'badge-guenstig',badgeText:'Günstigstes Honorar',raten:1,pcts:[0.13],labels:['Arbeitsbeginn (13 %)']},
@@ -432,17 +475,33 @@ const FK=[
 ];
 function renderFK(){
     const g=parseFloat(document.getElementById('fk-gehalt').value)||45000;
+    const rabattAktiv = aktionAktiv();
     const tb=document.getElementById('fk-tbody');tb.innerHTML='';
     FK.forEach(m=>{
-        const gesamt=m.pcts.reduce((s,p)=>s+p*g,0);
+        const regulaer = m.pcts.reduce((summe, anteil) => summe + anteil * g, 0);
+        const honorar = berechneHonorar(regulaer, rabattAktiv);
         const tr=document.createElement('tr');if(m.rec)tr.classList.add('recommended');
-        const det=m.monatlich?`<div class="rate-detail">${fmt(g*m.pcts[0])} / Rate · 12 Monate</div>`:m.labels.map((l,i)=>`<div class="rate-detail">${l}: <strong>${fmt(g*m.pcts[i])}</strong></div>`).join('');
-        tr.innerHTML=`<td><span class="modell-name">${m.name}</span>${m.badge?`<span class="modell-badge ${m.badge}">${m.badgeText}</span>`:''}</td><td>${m.raten}</td><td>${det}</td><td><span class="gesamt-val${m.rec?' highlight':''}">${fmt(gesamt)}</span></td>`;
+        let details = `<div class="rate-detail">${gleichmaessigeRaten(honorar.gesamt, m.raten)} · monatlich</div>`;
+        if (!m.monatlich) {
+            const anteilGesamt = m.pcts.reduce((summe, anteil) => summe + anteil, 0);
+            let anteilBisher = 0;
+            let betragBisher = 0;
+            details = m.labels.map((label, index) => {
+                anteilBisher += m.pcts[index];
+                const betrag = index === m.raten - 1
+                    ? honorar.gesamt
+                    : Math.round(honorar.gesamt * anteilBisher / anteilGesamt);
+                const rate = betrag - betragBisher;
+                betragBisher = betrag;
+                const zeitpunkt = rabattAktiv ? label.replace(' (', ' (regulär ') : label;
+                return `<div class="rate-detail">${zeitpunkt}: <strong>${fmtCent(rate)}</strong></div>`;
+            }).join('');
+        }
+        tr.innerHTML=`<td><span class="modell-name">${m.name}</span>${m.badge?`<span class="modell-badge ${m.badge}">${m.badgeText}</span>`:''}</td><td>${m.raten}</td><td>${details}</td><td>${honorarAnzeige(honorar, rabattAktiv, m.rec)}</td>`;
         tb.appendChild(tr);
     });
 }
 document.getElementById('fk-gehalt').addEventListener('input',renderFK);
-renderFK();
 
 // AUSBILDUNG
 const AZ_BASIS={
@@ -453,15 +512,21 @@ const AZ_BASIS={
 const AZ_NAMES=['Start now','Balance','Flex','Flex+','Max Flex'];
 const AZ_BADGES=[{c:'badge-guenstig',t:'Günstigstes Honorar'},{c:'badge-empfehlung',t:'Empfehlung'},{c:'',t:''},{c:'',t:''},{c:'badge-flex',t:'Max. Liquidität'}];
 let azY=3,azV=1000;
+function ausbildungsHonorare(rabattAktiv) {
+    return AZ_BASIS[azY].gesamt.map(basis => berechneHonorar(basis * (azV / 1000), rabattAktiv));
+}
+
 function renderAZ(){
-    const b=AZ_BASIS[azY],f=azV/1000,tb=document.getElementById('az-tbody');tb.innerHTML='';
-    b.gesamt.forEach((g,i)=>{
-        const gesamt=g*f,raten=b.raten[i],rate=gesamt/raten,isR=i===1;
+    const b=AZ_BASIS[azY],tb=document.getElementById('az-tbody');tb.innerHTML='';
+    const rabattAktiv = aktionAktiv();
+    const honorare = ausbildungsHonorare(rabattAktiv);
+    honorare.forEach((honorar,i)=>{
+        const raten=b.raten[i],isR=i===1;
         const tr=document.createElement('tr');if(isR)tr.classList.add('recommended');
-        tr.innerHTML=`<td><span class="modell-name">${AZ_NAMES[i]}</span>${AZ_BADGES[i].c?`<span class="modell-badge ${AZ_BADGES[i].c}">${AZ_BADGES[i].t}</span>`:''}</td><td>${raten}</td><td><span class="modell-rhythmus">${b.rhythmus[i]}</span></td><td><span class="rate-val">${fmt(rate)}</span></td><td><span class="gesamt-val${isR?' highlight':''}">${fmt(gesamt)}</span></td>`;
+        tr.innerHTML=`<td><span class="modell-name">${AZ_NAMES[i]}</span>${AZ_BADGES[i].c?`<span class="modell-badge ${AZ_BADGES[i].c}">${AZ_BADGES[i].t}</span>`:''}</td><td>${raten}</td><td><span class="modell-rhythmus">${b.rhythmus[i]}</span></td><td><span class="rate-val">${gleichmaessigeRaten(honorar.gesamt, raten)}</span></td><td>${honorarAnzeige(honorar, rabattAktiv, isR)}</td>`;
         tb.appendChild(tr);
     });
-    renderVergleich();
+    renderVergleich(honorare);
 }
 document.querySelectorAll('.duration-btn').forEach(btn=>{
     btn.addEventListener('click',()=>{
@@ -476,9 +541,13 @@ document.querySelectorAll('.duration-btn').forEach(btn=>{
 document.getElementById('az-verguetung').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=100&&v<=5000){azV=v;renderAZ();}});
 
 function gv(id){return parseFloat(document.getElementById(id).value)||0;}
-function renderVergleich(){
+function renderVergleich(honorare = ausbildungsHonorare(aktionAktiv())){
     const j=azY,v=azV;
-    let vS=0;for(let i=0;i<j;i++)vS+=(v+i*150)*12;
+    let vS = 0;
+    for (let jahr = 0; jahr < j; jahr++) {
+        const monate = Math.min(12, (j - jahr) * 12);
+        vS += (v + jahr * 150) * monate;
+    }
     const sv=vS*0.2,sch=gv('k-schulung')*j,aus=gv('k-ausstattung')*j,aZ=gv('k-ausbilder')*220*45*j,bet=gv('k-betreuung')*j,oh=gv('k-overhead')*j,nut=gv('k-nutzen')*j;
     const br=vS+sv+sch+aus+aZ+bet+oh,net=br-nut;
     const lines=[
@@ -490,17 +559,40 @@ function renderVergleich(){
     document.getElementById('kosten-lines').innerHTML=lines.map(l=>`<div class="kosten-line"><span class="k-label" style="${l.bold?'color:var(--white);font-weight:700;':''}">${l.l}</span><span class="k-val ${l.green?'k-green':''}" style="${l.bold?'font-size:1.05rem;':''}">${l.v<0?'−'+fmt(Math.abs(l.v)):fmt(l.v)}</span></div>`).join('');
     document.getElementById('k-nettogesamt').textContent=fmt(net);
     const pL=document.getElementById('provision-lines');pL.innerHTML='';
-    AZ_BASIS[azY].gesamt.forEach((g,i)=>{
-        const gt=g*(azV/1000),pct=net>0?(gt/net*100):0,isR=i===1;
+    honorare.forEach((honorar,i)=>{
+        const pct=net>0?honorar.gesamt/net:0,isR=i===1;
         const d=document.createElement('div');d.className='provision-line'+(isR?' recommended':'');
-        d.innerHTML=`<div><div class="p-name">${AZ_NAMES[i]}${isR?' <span style="font-size:0.68rem;background:rgba(134,239,172,0.2);color:#86efac;padding:0.1rem 0.4rem;border-radius:50px;">Empfehlung</span>':''}</div><div class="p-pct">${fmtPct(pct)} der Nettokosten</div></div><div class="p-total">${fmt(gt)}</div>`;
+        d.innerHTML=`<div><div class="p-name">${AZ_NAMES[i]}${isR?' <span style="font-size:0.68rem;background:rgba(134,239,172,0.2);color:#86efac;padding:0.1rem 0.4rem;border-radius:50px;">Empfehlung</span>':''}</div><div class="p-pct">${net > 0 ? fmtPct(pct) + ' der Nettokosten' : 'Anteil nur bei positiven Nettokosten'}</div></div><div class="p-total">${fmtCent(honorar.gesamt)}</div>`;
         pL.appendChild(d);
     });
-    const bG=AZ_BASIS[azY].gesamt[1]*(azV/1000);
-    document.getElementById('fazit-pct').textContent=net>0?fmtPct(bG/net*100):'–';
+    document.getElementById('fazit-pct').textContent=net>0?fmtPct(honorare[1].gesamt/net):'–';
 }
-['k-ausbilder','k-nutzen','k-schulung','k-ausstattung','k-betreuung','k-overhead'].forEach(id=>{document.getElementById(id).addEventListener('input',renderVergleich);});
-renderAZ();
+['k-ausbilder','k-nutzen','k-schulung','k-ausstattung','k-betreuung','k-overhead'].forEach(id=>{document.getElementById(id).addEventListener('input',()=>renderVergleich());});
+
+function aktualisierePreise() {
+    document.getElementById('aktionshinweis').hidden = !aktionAktiv();
+    renderFK();
+    renderAZ();
+}
+
+function planeAktionsende() {
+    const rest = aktionsEnde - Date.now();
+    if (rest <= 0) {
+        aktualisierePreise();
+        return;
+    }
+    // Browser-Timer akzeptieren höchstens 2^31 − 1 Millisekunden je Aufruf.
+    window.setTimeout(planeAktionsende, Math.min(rest, 2_147_483_647));
+}
+
+aktualisierePreise();
+if (aktionAktiv()) planeAktionsende();
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') aktualisierePreise();
+});
+window.addEventListener('pageshow', event => {
+    if (event.persisted) aktualisierePreise();
+});
 </script>
 </body>
 </html>
